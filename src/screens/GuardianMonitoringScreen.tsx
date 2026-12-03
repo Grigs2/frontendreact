@@ -13,7 +13,6 @@ import { authSession } from '../services/authSession';
 import { MensagemRapida, sugestoesDoResponsavel } from '../utils/mensagensRapidas';
 import ChoiceChips from '../components/ChoiceChips';
 import { InfoLine, Notice } from '../components/Feedback';
-import { SectionTitle } from '../components/HomeBlocks';
 import { Button, Card, Chip, StateView } from '../components/ui';
 import { useAppContext } from '../context/AppContext';
 import { responsavelService } from '../services/responsavelService';
@@ -26,7 +25,7 @@ import { calcularProgresso, comPrevisaoDaRota } from '../utils/progressoViagem';
 import { useRotaViagem } from '../hooks/useRotaViagem';
 import { distancia, linhaDaRota, tempoAte } from '../utils/rota';
 import { statusInfo } from '../utils/statusLabels';
-import { formatDate, formatDayShort, formatRelative, formatTime } from '../utils/format';
+import { formatRelative, formatTime } from '../utils/format';
 import { maskPlate, maskPhone } from '../utils/masks';
 import { getApiErrorMessage, getApiStatus } from '../utils/apiError';
 import { borders, colors, layout, maxFontSizeMultiplier, radius, spacing, typography } from '../theme';
@@ -255,9 +254,6 @@ export default function GuardianMonitoringScreen() {
     : [];
   const linhaAtiva = emAndamento && (vistaLinha ?? (!alvo && !!linha));
 
-  const historico = [...(monitor?.historicoRecente ?? [])].sort(
-    (a, b) => new Date(b.ultimaAlteracao || b.data || 0).getTime() - new Date(a.ultimaAlteracao || a.data || 0).getTime(),
-  );
   const periodo = execucao?.periodo ?? execucao?.viagem?.periodo ?? atual?.periodoViagem ?? null;
   const progresso =
     selecionado && paradas.length
@@ -504,31 +500,6 @@ export default function GuardianMonitoringScreen() {
               <Button label="Notificações da viagem" icon="bell" variant="tertiary" onPress={() => navigation.navigate('NotificationList')} fullWidth />
             </View>
 
-            <SectionTitle>Eventos recentes</SectionTitle>
-            {historico.length ? (
-              historico.slice(0, 10).map((h, i) => {
-                const s = statusInfo('presenca', h.status);
-                return (
-                  <Card key={`${h.viagemDiaId}-${i}`} style={styles.histCard}>
-                    <View style={styles.rowBetween}>
-                      <Text style={styles.name} maxFontSizeMultiplier={maxFontSizeMultiplier}>
-                        {h.data ? formatDayShort(h.data) : formatDate(h.ultimaAlteracao)}
-                        {h.periodoViagem ? ` · ${periodoLabel(h.periodoViagem)}` : ''}
-                      </Text>
-                      <Chip label={s.label} tone={s.tone} size="sm" />
-                    </View>
-                    <Text style={styles.caption} maxFontSizeMultiplier={maxFontSizeMultiplier}>
-                      {[h.horarioEmbarque && `Embarque ${formatTime(h.horarioEmbarque)}`, h.horarioDesembarque && `Desembarque ${formatTime(h.horarioDesembarque)}`]
-                        .filter(Boolean)
-                        .join(' · ') || 'Sem horários'}
-                    </Text>
-                  </Card>
-                );
-              })
-            ) : (
-              <Text style={styles.body} maxFontSizeMultiplier={maxFontSizeMultiplier}>Nenhum evento recente.</Text>
-            )}
-
             <Text style={styles.caption} maxFontSizeMultiplier={maxFontSizeMultiplier}>
               A posição no mapa não confirma embarque. O embarque é confirmado pelo motorista.
             </Text>
@@ -614,7 +585,6 @@ const styles = StyleSheet.create({
   autorizarTitulo: { ...typography.heading, color: colors.ink },
   content: { padding: layout.screenMargin, paddingBottom: spacing.xxl, width: '100%', maxWidth: 800, alignSelf: 'center', gap: spacing.lg },
   card: { gap: spacing.sm },
-  histCard: { gap: spacing.xs },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
   title: { ...typography.title, color: colors.ink },
   sectionCardTitle: { ...typography.captionBold, color: colors.slate500 },
